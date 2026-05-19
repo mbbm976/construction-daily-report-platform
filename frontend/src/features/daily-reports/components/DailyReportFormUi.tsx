@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-type DraftFeedbackTone = 'success' | 'info'
-type ValidationFeedbackTone = 'warning' | 'error'
+export type DraftFeedbackTone = 'success' | 'info'
+export type ValidationFeedbackTone = 'warning' | 'error'
 
 type FormFieldProps = {
   label: string
