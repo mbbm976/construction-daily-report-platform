@@ -1,195 +1,230 @@
-import { useState } from 'react'
 import {
+  Activity,
+  AlertTriangle,
+  BarChart3,
   Building2,
   ClipboardCheck,
+  ShieldAlert,
   ShieldCheck,
-  FileText,
-  BarChart3,
-  Languages,
+  TrendingUp,
 } from 'lucide-react'
+import { dashboardDemoData, statusToneClass } from '../features/dashboard/dashboardDemoData'
 
 function DashboardPage() {
-  const [language, setLanguage] = useState<'mn' | 'en'>('mn')
-
-  const content = {
-    mn: {
-      badge: 'Stage 2 Frontend эхэлсэн',
-      title: 'Барилгын Өдөр Тутмын Тайлан',
-      subtitle: 'Талбайн хяналт, ажлын гүйцэтгэл, баталгаажуулалтын платформ',
-      language: 'Хэл',
-      welcomeTitle: 'Тавтай морил',
-      welcomeText:
-        'Энэхүү платформ нь барилгын өдөр тутмын тайлан, ажлын явц, ХАБЭА, QA/QC, зураг, зөвшөөрөл, баталгаажуулалт болон экспортын урсгалыг удирдах зориулалттай.',
-      backendReady: 'Backend foundation бэлэн',
-      dailyReports: 'Өдөр тутмын тайлан',
-      dailyReportsText: 'Талбайн ажлын явц, хүн хүч, тоног төхөөрөмж, саатал, зураг бүртгэл.',
-      approvals: 'Баталгаажуулалт',
-      approvalsText: 'Инженер → Төслийн менежер → Захиалагчийн баталгаажуулалтын урсгал.',
-      hseQaqc: 'ХАБЭА / QAQC',
-      hseQaqcText: 'Аюулгүй ажиллагаа, чанарын нотолгоо, асуудал болон corrective action бүртгэл.',
-      dashboard: 'Удирдлагын самбар',
-      dashboardText: 'Тайлангийн төлөв, гүйцэтгэл, KPI болон экспортын хяналт.',
-      projectStatus: 'Төслийн ерөнхий төлөв',
-      totalReports: 'Нийт тайлан',
-      pending: 'Хүлээгдэж буй',
-      approved: 'Батлагдсан',
-      activeUsers: 'Идэвхтэй хэрэглэгч',
-      workflow: 'Тайлангийн workflow',
-      create: 'Тайлан үүсгэх',
-      pmApprove: 'PM батлах',
-      clientApprove: 'Захиалагч батлах',
-      archive: 'Архивлах',
-    },
-    en: {
-      badge: 'Stage 2 Frontend Started',
-      title: 'Construction Daily Report',
-      subtitle: 'Site control, progress tracking, and approval platform',
-      language: 'Language',
-      welcomeTitle: 'Welcome',
-      welcomeText:
-        'This platform is designed to manage construction daily reports, progress, HSE, QA/QC, photos, approvals, and export workflows.',
-      backendReady: 'Backend foundation ready',
-      dailyReports: 'Daily Reports',
-      dailyReportsText: 'Record site progress, manpower, equipment, delays, and photos.',
-      approvals: 'Approvals',
-      approvalsText: 'Engineer → Project Manager → Client approval workflow.',
-      hseQaqc: 'HSE / QAQC',
-      hseQaqcText: 'Record safety, quality evidence, issues, and corrective actions.',
-      dashboard: 'Management Dashboard',
-      dashboardText: 'Monitor report status, progress, KPI, and exports.',
-      projectStatus: 'Project Overview',
-      totalReports: 'Total Reports',
-      pending: 'Pending',
-      approved: 'Approved',
-      activeUsers: 'Active Users',
-      workflow: 'Report Workflow',
-      create: 'Create Report',
-      pmApprove: 'PM Approval',
-      clientApprove: 'Client Approval',
-      archive: 'Archive',
-    },
-  }
-
-  const t = content[language]
+  const { filters, kpis, approvals, progress, hse, qaqc, actions } = dashboardDemoData
 
   return (
-    <main className="app-shell">
-      <section className="hero-card">
+    <main className="app-shell dashboard-shell">
+      <section className="hero-card dashboard-hero-card">
         <div className="hero-badge">
           <Building2 size={16} />
-          {t.badge}
+          Stage 2.8 • Dashboard / Reporting UI Foundation
         </div>
 
-        <div className="hero-content">
+        <div className="hero-content dashboard-hero-content">
           <div>
-            <h1>{t.title}</h1>
-            <p>{t.subtitle}</p>
+            <h1>Project control dashboard</h1>
+            <p>
+              Operational pulse for submissions, approvals, HSE, QA/QC, quantity progress, and management attention.
+            </p>
+            <p className="demo-note">Demo data only • local placeholder content for dashboard UI foundation.</p>
           </div>
 
-          <div className="language-switcher">
-            <div className="language-label">
-              <Languages size={16} />
-              <span>{t.language}</span>
-            </div>
-
-            <div className="language-buttons">
-              <button
-                className={language === 'mn' ? 'active' : ''}
-                onClick={() => setLanguage('mn')}
-              >
-                Монгол
-              </button>
-
-              <button
-                className={language === 'en' ? 'active' : ''}
-                onClick={() => setLanguage('en')}
-              >
-                English
-              </button>
-            </div>
-          </div>
+          <aside className="filter-panel" aria-label="Project filter summary">
+            <div className="filter-chip">Project: {filters.project}</div>
+            <div className="filter-chip">Cycle: {filters.period}</div>
+            <div className="filter-chip accent">Status: Live demo view</div>
+          </aside>
         </div>
       </section>
 
-      <section className="feature-grid">
-        <article className="welcome-card">
-          <h2>{t.welcomeTitle}</h2>
-          <p>{t.welcomeText}</p>
-          <span className="success-badge">{t.backendReady}</span>
+      <section className="dashboard-grid dashboard-grid--kpi">
+        {kpis.map((item) => (
+          <article key={item.label} className="metric-card">
+            <div className="metric-card__header">
+              <span className="metric-label">{item.label}</span>
+              <span className={statusToneClass[item.tone]}>{item.tone}</span>
+            </div>
+            <strong className="metric-value">{item.value}</strong>
+            <p className="metric-delta">{item.delta}</p>
+            <p className="metric-note">{item.note}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="dashboard-grid dashboard-grid--main">
+        <article className="panel-card">
+          <div className="panel-card__header">
+            <div>
+              <p className="eyebrow">Operational pulse</p>
+              <h2>Submission & approval status</h2>
+            </div>
+            <button type="button" className="ghost-button">Review reports</button>
+          </div>
+
+          <div className="approval-list">
+            {approvals.map((item) => (
+              <article key={`${item.contractor}-${item.status}`} className="approval-row">
+                <div>
+                  <strong>{item.contractor}</strong>
+                  <p>{item.note}</p>
+                </div>
+                <div className="approval-meta">
+                  <span className={statusToneClass[item.tone]}>{item.status}</span>
+                  <small>{item.responsible}</small>
+                </div>
+              </article>
+            ))}
+          </div>
         </article>
 
-        <article className="feature-card">
-          <FileText className="feature-icon" size={28} />
-          <h3>{t.dailyReports}</h3>
-          <p>{t.dailyReportsText}</p>
-        </article>
+        <article className="panel-card">
+          <div className="panel-card__header">
+            <div>
+              <p className="eyebrow">Project control</p>
+              <h2>Quantity & progress summary</h2>
+            </div>
+            <span className={statusToneClass[progress.riskTone]}>Progress risk</span>
+          </div>
 
-        <article className="feature-card">
-          <ClipboardCheck className="feature-icon" size={28} />
-          <h3>{t.approvals}</h3>
-          <p>{t.approvalsText}</p>
-        </article>
+          <div className="progress-summary">
+            <div>
+              <span>Planned</span>
+              <strong>{progress.planned}%</strong>
+            </div>
+            <div>
+              <span>Actual</span>
+              <strong>{progress.actual}%</strong>
+            </div>
+            <div>
+              <span>Variance</span>
+              <strong>{progress.planned - progress.actual}%</strong>
+            </div>
+          </div>
 
-        <article className="feature-card">
-          <ShieldCheck className="feature-icon" size={28} />
-          <h3>{t.hseQaqc}</h3>
-          <p>{t.hseQaqcText}</p>
-        </article>
+          <div className="progress-bars" aria-label="Progress comparison bars">
+            <div>
+              <label>Planned progress</label>
+              <div className="progress-bar-track"><span style={{ width: `${progress.planned}%` }} /></div>
+            </div>
+            <div>
+              <label>Actual progress</label>
+              <div className="progress-bar-track"><span className="actual" style={{ width: `${progress.actual}%` }} /></div>
+            </div>
+          </div>
 
-        <article className="feature-card">
-          <BarChart3 className="feature-icon" size={28} />
-          <h3>{t.dashboard}</h3>
-          <p>{t.dashboardText}</p>
+          <p className="metric-note">{progress.productivityRisk}</p>
+          <ul className="bullet-list">
+            {progress.notes.map((entry) => <li key={entry}>{entry}</li>)}
+          </ul>
         </article>
       </section>
 
-      <section className="status-card">
-        <h2>{t.projectStatus}</h2>
-
-        <div className="status-grid">
-          <div className="status-item">
-            <FileText size={20} />
+      <section className="dashboard-grid dashboard-grid--secondary">
+        <article className="panel-card">
+          <div className="panel-card__header">
             <div>
-              <span>{t.totalReports}</span>
-              <strong>1</strong>
+              <p className="eyebrow">HSE</p>
+              <h2>Safety overview</h2>
             </div>
+            <ShieldAlert className="panel-icon" />
           </div>
+          <div className="mini-grid">
+            <div className="mini-stat"><span>Observations</span><strong>{hse.observations}</strong></div>
+            <div className="mini-stat"><span>Incidents</span><strong>{hse.incidents}</strong></div>
+            <div className="mini-stat"><span>Critical</span><strong>{hse.critical}</strong></div>
+          </div>
+          <p className="metric-note">{hse.note}</p>
+        </article>
 
-          <div className="status-item">
-            <ClipboardCheck size={20} />
+        <article className="panel-card">
+          <div className="panel-card__header">
             <div>
-              <span>{t.pending}</span>
-              <strong>0</strong>
+              <p className="eyebrow">QA/QC</p>
+              <h2>Quality & evidence</h2>
             </div>
+            <ClipboardCheck className="panel-icon" />
           </div>
+          <div className="mini-grid">
+            <div className="mini-stat"><span>Inspections</span><strong>{qaqc.inspections}</strong></div>
+            <div className="mini-stat"><span>NCRs</span><strong>{qaqc.ncr}</strong></div>
+            <div className="mini-stat"><span>Evidence</span><strong>{qaqc.evidence}</strong></div>
+          </div>
+          <p className="metric-note">{qaqc.note}</p>
+        </article>
 
-          <div className="status-item">
-            <ShieldCheck size={20} />
+        <article className="panel-card">
+          <div className="panel-card__header">
             <div>
-              <span>{t.approved}</span>
-              <strong>1</strong>
+              <p className="eyebrow">Actions</p>
+              <h2>Delays & follow-up</h2>
             </div>
+            <AlertTriangle className="panel-icon" />
           </div>
-
-          <div className="status-item">
-            <BarChart3 size={20} />
-            <div>
-              <span>{t.activeUsers}</span>
-              <strong>3</strong>
-            </div>
+          <div className="mini-grid">
+            <div className="mini-stat"><span>Open actions</span><strong>{actions.open}</strong></div>
+            <div className="mini-stat"><span>Overdue</span><strong>{actions.overdue}</strong></div>
+            <div className="mini-stat"><span>Delays</span><strong>{actions.delays}</strong></div>
           </div>
-        </div>
+          <p className="metric-note">{actions.note}</p>
+        </article>
       </section>
 
-      <section className="workflow-card">
-        <h2>{t.workflow}</h2>
+      <section className="dashboard-grid dashboard-grid--footer">
+        <article className="panel-card compact-card">
+          <div className="panel-card__header">
+            <div>
+              <p className="eyebrow">Reporting</p>
+              <h2>Trend context</h2>
+            </div>
+            <TrendingUp className="panel-icon" />
+          </div>
+          <p className="metric-note">Progress trend, HSE trend, and action closure trend placeholders are ready for future chart integration.</p>
+        </article>
 
-        <div className="workflow-grid">
-          <div><strong>1</strong>{t.create}</div>
-          <div><strong>2</strong>{t.pmApprove}</div>
-          <div><strong>3</strong>{t.clientApprove}</div>
-          <div><strong>4</strong>{t.archive}</div>
-        </div>
+        <article className="panel-card compact-card">
+          <div className="panel-card__header">
+            <div>
+              <p className="eyebrow">Management view</p>
+              <h2>Action-ready summary</h2>
+            </div>
+            <BarChart3 className="panel-icon" />
+          </div>
+          <div className="action-pills">
+            <button type="button" className="ghost-button">View actions</button>
+            <button type="button" className="ghost-button">View evidence</button>
+            <button type="button" className="ghost-button">Review HSE</button>
+          </div>
+        </article>
+      </section>
+
+      <section className="dashboard-grid dashboard-grid--footer">
+        <article className="panel-card compact-card">
+          <div className="panel-card__header">
+            <div>
+              <p className="eyebrow">Current status</p>
+              <h2>Project health</h2>
+            </div>
+            <Activity className="panel-icon" />
+          </div>
+          <p className="metric-note">On-track overview with placeholder data for the next visualisation phase.</p>
+          <div className="status-row">
+            <span className={statusToneClass.ok}>On track</span>
+            <span className={statusToneClass.warning}>Needs review</span>
+            <span className={statusToneClass.critical}>Critical</span>
+          </div>
+        </article>
+
+        <article className="panel-card compact-card">
+          <div className="panel-card__header">
+            <div>
+              <p className="eyebrow">Foundation</p>
+              <h2>Local demo only</h2>
+            </div>
+            <ShieldCheck className="panel-icon" />
+          </div>
+          <p className="metric-note">This dashboard uses only local placeholder data and does not alter reports, storage, auth, or backend logic.</p>
+        </article>
       </section>
     </main>
   )
